@@ -187,6 +187,88 @@
 </head>
 
 <body>
+<style>
+  html, body {
+    margin: 0 !important; padding: 0 !important;
+    width: 100vw !important; height: 100vh !important;
+    overflow: hidden !important; background: #000 !important;
+  }
+  body {
+    position: fixed !important;
+    top: 0; left: 100vw;
+    width: 100vh !important; height: 100vw !important;
+    transform: rotate(90deg);
+    transform-origin: top left;
+  }
+  #nokia-cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: #ff2a2a;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 999999;
+    transform: translate(-50%, -50%);
+  }
+</style>
+<div id="nokia-cursor"></div>
+<script>
+  (function() {
+    const cursor = document.getElementById("nokia-cursor");
+    let cx = window.innerHeight / 2;
+    let cy = window.innerWidth / 2;
+    const step = 12;
+
+    function updateCursor() {
+      cx = Math.max(0, Math.min(window.innerHeight, cx));
+      cy = Math.max(0, Math.min(window.innerWidth, cy));
+      cursor.style.left = cx + "px";
+      cursor.style.top = cy + "px";
+    }
+    window.addEventListener("load", updateCursor);
+
+    function fireAction(isDown) {
+      const spaceEv = new KeyboardEvent(isDown ? "keydown" : "keyup", {
+        key: " ", code: "Space", keyCode: 32, which: 32, bubbles: true
+      });
+      document.dispatchEvent(spaceEv);
+      window.dispatchEvent(spaceEv);
+
+      const target = document.elementFromPoint(cx, cy) || document.querySelector("canvas");
+      if (target) {
+        const types = isDown ? ["pointerdown", "mousedown"] : ["pointerup", "mouseup", "click"];
+        types.forEach(t => {
+          target.dispatchEvent(new MouseEvent(t, {
+            bubbles: true, cancelable: true, view: window,
+            button: 0, buttons: isDown ? 1 : 0,
+            clientX: cx, clientY: cy
+          }));
+        });
+      }
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", "5"].includes(e.key)) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      if (e.key === "ArrowRight") { cy -= step; updateCursor(); }
+      else if (e.key === "ArrowLeft") { cy += step; updateCursor(); }
+      else if (e.key === "ArrowDown") { cx -= step; updateCursor(); }
+      else if (e.key === "ArrowUp") { cx += step; updateCursor(); }
+      else if (e.key === "Enter" || e.key === "5") { fireAction(true); }
+    }, true);
+
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "Enter" || e.key === "5") {
+        e.preventDefault();
+        e.stopPropagation();
+        fireAction(false);
+      }
+    }, true);
+  })();
+</script>
+
 </body>
 
 </html>
