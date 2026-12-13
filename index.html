@@ -188,7 +188,6 @@
 
 <body>
 <script>
-  // Balanced resolution (0.4): sharp spikes + smooth lag-free frame rate on Nokia 3210
   Object.defineProperty(window, 'devicePixelRatio', { get: () => 0.4 });
 
   const origGetContext = HTMLCanvasElement.prototype.getContext;
@@ -228,15 +227,18 @@
     image-rendering: pixelated !important;
     image-rendering: crisp-edges !important;
   }
+  /* Changed from fixed to absolute so it stays inside the rotated body */
   #nokia-cursor {
-    position: fixed;
-    width: 10px; height: 10px;
+    position: absolute !important;
+    top: 50%; left: 50%;
+    width: 12px; height: 12px;
     background: #ff2a2a;
     border: 2px solid #fff;
     border-radius: 50%;
     pointer-events: none;
-    z-index: 999999;
+    z-index: 2147483647;
     transform: translate(-50%, -50%);
+    display: block !important;
   }
 </style>
 <div id="nokia-cursor"></div>
@@ -248,11 +250,14 @@
     const step = 12;
 
     function updateCursor() {
-      cx = Math.max(0, Math.min(window.innerHeight, cx));
-      cy = Math.max(0, Math.min(window.innerWidth, cy));
+      const maxX = document.body.clientWidth || window.innerHeight;
+      const maxY = document.body.clientHeight || window.innerWidth;
+      cx = Math.max(0, Math.min(maxX, cx));
+      cy = Math.max(0, Math.min(maxY, cy));
       cursor.style.left = cx + "px";
       cursor.style.top = cy + "px";
     }
+    updateCursor();
     window.addEventListener("load", updateCursor);
 
     function fireAction(isDown) {
@@ -275,7 +280,6 @@
       }
     }
 
-    // All 4 D-pad directions fixed for holding the Nokia 3210 sideways
     window.addEventListener("keydown", (e) => {
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", "5"].includes(e.key)) {
         e.preventDefault();
