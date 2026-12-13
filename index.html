@@ -195,10 +195,19 @@
   }
   body {
     position: fixed !important;
-    top: 0; left: 100vw;
+    top: 100vh; left: 0;
     width: 100vh !important; height: 100vw !important;
-    transform: rotate(90deg);
+    transform: rotate(-90deg);
     transform-origin: top left;
+  }
+  /* Forces Phaser canvas to fill 100% of the rotated 320x240 screen */
+  canvas {
+    width: 100vh !important;
+    height: 100vw !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    display: block !important;
   }
   #nokia-cursor {
     position: fixed;
@@ -234,8 +243,16 @@
       document.dispatchEvent(spaceEv);
       window.dispatchEvent(spaceEv);
 
-      const target = document.elementFromPoint(cx, cy) || document.querySelector("canvas");
+      const canvas = document.querySelector("canvas");
+      const target = document.elementFromPoint(cx, cy) || canvas;
       if (target) {
+        // Maps rotated coordinates back to Phaser's internal canvas resolution
+        let clickX = cx;
+        let clickY = cy;
+        if (canvas) {
+          clickX = (cx / window.innerHeight) * canvas.width;
+          clickY = (cy / window.innerWidth) * canvas.height;
+        }
         const types = isDown ? ["pointerdown", "mousedown"] : ["pointerup", "mouseup", "click"];
         types.forEach(t => {
           target.dispatchEvent(new MouseEvent(t, {
@@ -247,15 +264,16 @@
       }
     }
 
+    // D-pad directions updated for -90deg (keypad on the left when held sideways)
     window.addEventListener("keydown", (e) => {
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", "5"].includes(e.key)) {
         e.preventDefault();
         e.stopPropagation();
       }
-      if (e.key === "ArrowRight") { cy -= step; updateCursor(); }
-      else if (e.key === "ArrowLeft") { cy += step; updateCursor(); }
-      else if (e.key === "ArrowDown") { cx -= step; updateCursor(); }
-      else if (e.key === "ArrowUp") { cx += step; updateCursor(); }
+      if (e.key === "ArrowLeft") { cy -= step; updateCursor(); }       // Sideways Up
+      else if (e.key === "ArrowRight") { cy += step; updateCursor(); } // Sideways Down
+      else if (e.key === "ArrowUp") { cx -= step; updateCursor(); }    // Sideways Left
+      else if (e.key === "ArrowDown") { cx += step; updateCursor(); }  // Sideways Right
       else if (e.key === "Enter" || e.key === "5") { fireAction(true); }
     }, true);
 
@@ -268,7 +286,7 @@
     }, true);
   })();
 </script>
-
+   
 </body>
 
 </html>
